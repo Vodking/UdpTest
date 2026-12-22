@@ -17,7 +17,9 @@ namespace UdpTest
                 Console.WriteLine("  dotnet run -- discover-server <имя>");
                 Console.WriteLine("  dotnet run -- discover-client");
                 Console.WriteLine("  dotnet run -- presence-server");
-                Console.WriteLine("  dotnet run -- presence-client <host> <имя>");
+                Console.WriteLine("  dotnet run -- presence-client <host> <имя>"); //127.0.0.1
+                Console.WriteLine("  dotnet run -- flood-sender <host> <count> True/False");
+                Console.WriteLine("  dotnet run -- flood-receiver <BufferSize>");
                 return;
             }
 
@@ -39,6 +41,40 @@ namespace UdpTest
                     break;
                 case "presence-client":
                     await Presence.SenderPresence(args[1], args[2], Presence.DefaultPort);
+                    break;
+                case "flood-sender":
+                    await Flood.FloodSender(args[1], int.Parse(args[2]), bool.Parse(args[3]));
+                    break;
+                case "flood-receiver":
+                    await Flood.FloodReceive(int.Parse(args[1]));
+                    break;
+                case "chat-client":
+                    if (args.Length >= 2 && args[1].Equals("discover", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string discName = args.Length >= 3 ? args[2] : "User";
+                        await ChatClientEnchance.Client(discName);
+                        break;
+                    }
+
+                    if (args.Length < 3)
+                    {
+                        Console.WriteLine("Ошибка: укажите host и port.");
+                        Console.WriteLine("Пример: chat-client 26.12.249.200 5001 Alex");
+                        Console.WriteLine("Или авто-поиск: chat-client discover Alex");
+                        return;
+                    }
+
+                    if (!int.TryParse(args[2], out int port))
+                    {
+                        Console.WriteLine($"Ошибка: некорректный порт '{args[2]}'.");
+                        return;
+                    }
+                    await ChatClientEnchance.Client(args[1], port, args.Length >= 4 ? args[3] : "User");
+                    break;
+
+                case "chat-server":
+                    string srvName = args.Length >= 2 ? args[1] : Environment.MachineName;
+                    await ChatServerEnchance.Server(ChatServerEnchance.DefaultPort, srvName);
                     break;
 
                 default:

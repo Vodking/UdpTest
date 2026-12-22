@@ -14,8 +14,7 @@ namespace UdpTest
     {
         public static async Task ReceiverPresence()
         {
-            using var udp = new UdpClient(9004);
-            const int tcpPort = 5000;
+            using var udp = new UdpClient(5001);
             var onlineUsers = new ConcurrentDictionary<string, DateTime>();
             var timeout = TimeSpan.FromSeconds(6);
 
@@ -77,7 +76,7 @@ namespace UdpTest
             }
         }
 
-        public const int DefaultPort = 9004;
+        public const int DefaultPort = 5001;
 
         public static async Task SenderPresence(
             string host,
@@ -106,7 +105,7 @@ namespace UdpTest
                 }
             });
 
-            Console.WriteLine($"Клиент \"{name}\" запущен. Нажмите Enter для выхода.");
+            Console.WriteLine($"Клиент \"{name}\" запущен. Enter для выхода.");
             await Task.Run(Console.ReadLine);
 
             cts.Cancel();
