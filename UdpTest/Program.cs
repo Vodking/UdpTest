@@ -20,6 +20,7 @@ namespace UdpTest
                 Console.WriteLine("  dotnet run -- presence-client <host> <имя>"); //127.0.0.1
                 Console.WriteLine("  dotnet run -- flood-sender <host> <count> True/False");
                 Console.WriteLine("  dotnet run -- flood-receiver <BufferSize>");
+                Console.WriteLine("  dotnet run -- reliable-server");
                 return;
             }
 
@@ -76,6 +77,20 @@ namespace UdpTest
                     string srvName = args.Length >= 2 ? args[1] : Environment.MachineName;
                     await ChatServerEnchance.Server(ChatServerEnchance.DefaultPort, srvName);
                     break;
+                case "reliable-server":
+                    {
+                        double dropRate = args.Length > 1 && double.TryParse(args[1], out double d) ? d : 0.4;
+
+                        using var cts = new CancellationTokenSource();
+                        Console.CancelKeyPress += (_, e) =>
+                        {
+                            e.Cancel = true;
+                            cts.Cancel();
+                        };
+
+                        await ReliableUdpServer.RunReliable (port: 5003, dropRate: dropRate, cts.Token);
+                        break;
+                    }
 
                 default:
                     Console.WriteLine($"Неизвестный режим: {mode}");
